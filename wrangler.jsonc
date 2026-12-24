@@ -1,0 +1,29 @@
+// Free hosting on Cloudflare Workers. `npm run host` uses this file; see "Put it online" in README.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The first part of the address: https://chitro.<your name>.workers.dev
+  "name": "chitro",
+  "main": "host/worker.ts",
+  "compatibility_date": "2026-10-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  // Requests to /api carry visitors' keys, so nothing about them is logged.
+  "observability": { "enabled": false },
+  "alias": { "server-only": "./host/nothing.ts" },
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    // Everything else is sent without running any code, which is free and has no limit.
+    "run_worker_first": ["/api/*", "/media/*.mp4"]
+  },
+  // Requests a minute for one visitor. host/worker.ts says which route uses which.
+  "ratelimits": [
+    { "name": "KEYS", "namespace_id": "7101", "simple": { "limit": 12, "period": 60 } },
+    { "name": "SCENES", "namespace_id": "7102", "simple": { "limit": 30, "period": 60 } },
+    { "name": "AI", "namespace_id": "7103", "simple": { "limit": 120, "period": 60 } }
+  ]
+}
